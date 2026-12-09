@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>StudyDaily 아키텍처 심층 해설서</title>
+  <meta name="description" content="비개발자 제로베이스 입문자부터 주니어 개발자까지 StudyDaily 모노레포 아키텍처와 모듈의 존재 이유를 인터랙티브하게 학습하는 반응형 웹 교과서">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-mode="all">
+  <div id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button
+          type="button"
+          id="menu-toggle"
+          class="icon-btn mobile-only"
+          aria-controls="chapter-sidebar"
+          aria-expanded="false"
+          aria-label="목차 열기"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <a href="#prologue" class="brand-wordmark" id="brand-home">StudyDaily<span class="brand-suffix"> 아키텍처</span></a>
+      </div>
+
+      <div class="header-controls">
+        <fieldset class="mode-segmented" aria-label="학습 난이도 모드">
+          <legend class="sr-only">학습 난이도 모드</legend>
+          <input type="radio" name="audience-mode" id="mode-zero" value="zero-base">
+          <label for="mode-zero">입문</label>
+          <input type="radio" name="audience-mode" id="mode-all" value="all" checked>
+          <label for="mode-all">전체</label>
+          <input type="radio" name="audience-mode" id="mode-junior" value="junior">
+          <label for="mode-junior">주니어</label>
+        </fieldset>
+
+        <button type="button" id="glossary-trigger" class="utility-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="utility-label">용어 사전</span>
+        </button>
+
+        <button type="button" id="theme-toggle" class="icon-btn theme-toggle">
+          <span class="theme-option theme-to-dark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span class="sr-only">다크 테마로 전환</span>
+          </span>
+          <span class="theme-option theme-to-light">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span class="sr-only">라이트 테마로 전환</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+
+  <div class="workspace-shell">
+    <aside class="chapter-sidebar" id="chapter-sidebar" aria-label="전체 챕터 목차">
+      <div class="sidebar-scroll">
+        <div class="sidebar-progress">
+          <div class="progress-row">
+            <span class="progress-title">학습 진도</span>
+            <span class="progress-count" id="visited-count">1 / 11</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="visited-fill"></div>
+          </div>
+        </div>
+
+        <nav class="chapter-nav" id="chapter-nav" aria-label="챕터 목록"></nav>
+
+        <div class="sidebar-labs">
+          <p class="sidebar-group-title">인터랙티브 실습실</p>
+          <ul class="labs-list" id="labs-nav"></ul>
+        </div>
+      </div>
+    </aside>
+
+    <main class="reading-main" id="main-content" tabindex="-1">
+      <div class="chapter-meta-strip" id="chapter-meta-strip"></div>
+      <article class="prose-sheet" id="chapter-article"></article>
+      <nav class="chapter-pager" id="chapter-pager" aria-label="이전 및 다음 챕터"></nav>
+    </main>
+
+    <aside class="on-page-toc" aria-label="이 페이지 목차">
+      <div class="toc-inner">
+        <p class="toc-title">이 챕터의 흐름</p>
+        <ul class="toc-list" id="on-page-toc-list"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Native <dialog> for Mermaid Pan & Zoom (no role="dialog" / aria-modal per modern-web-guidance) -->
+  <dialog id="mermaid-modal" class="app-dialog mermaid-dialog" closedby="any" aria-labelledby="mermaid-modal-title">
+    <div class="dialog-header">
+      <h1 id="mermaid-modal-title" class="dialog-title">아키텍처 다이어그램 확대 보기</h1>
+      <div class="dialog-actions">
+        <div class="zoom-controls" aria-label="확대 및 축소 제어">
+          <button type="button" id="zoom-out-btn" class="zoom-btn" aria-label="축소">−</button>
+          <span id="zoom-level-label" class="zoom-readout">100%</span>
+          <button type="button" id="zoom-in-btn" class="zoom-btn" aria-label="확대">+</button>
+          <button type="button" id="zoom-reset-btn" class="zoom-btn">초기화</button>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="dialog-close-btn" autofocus aria-label="닫기">닫기</button>
+        </form>
+      </div>
+    </div>
+    <div class="mermaid-modal-viewport" id="mermaid-modal-viewport">
+      <div class="mermaid-modal-canvas" id="mermaid-modal-canvas"></div>
+    </div>
+    <p class="dialog-hint">드래그하여 이동하고, 마우스 휠 또는 상단 버튼으로 확대·축소할 수 있습니다.</p>
+  </dialog>
+
+  <!-- Native <dialog> for Instant Glossary Search -->
+  <dialog id="glossary-modal" class="app-dialog glossary-dialog" closedby="any" aria-labelledby="glossary-modal-title">
+    <div class="dialog-header">
+      <h1 id="glossary-modal-title" class="dialog-title">제로베이스 핵심 용어 사전</h1>
+      <form method="dialog">
+        <button type="submit" class="dialog-close-btn" aria-label="닫기">닫기</button>
+      </form>
+    </div>
+    <div class="glossary-search-bar">
+      <label for="glossary-search-input" class="sr-only">용어 검색</label>
+      <input
+        type="search"
+        id="glossary-search-input"
+        placeholder="용어나 설명 검색 (예: 모노레포, 순수 함수, PKCE, IPC, 멱등성...)"
+        autofocus
+      >
+    </div>
+    <div class="glossary-results" id="glossary-results"></div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="./data.js"></script>
+  <script src="./simulators.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
